@@ -1,0 +1,38 @@
+name: Build MCAT Launcher (.exe)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build Windows Executable
+        run: |
+          pyinstaller --noconfirm --onefile --windowed ^
+            --name "MCATLauncher" ^
+            --icon "assets/icon.ico" ^
+            --add-data "assets;assets" ^
+            main.py
+        shell: cmd
+
+      - name: Upload MCATLauncher.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: MCATLauncher-Windows-x64
+          path: dist/MCATLauncher.exe
